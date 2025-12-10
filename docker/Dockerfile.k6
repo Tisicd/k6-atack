@@ -1,0 +1,24 @@
+FROM alpine:3.20
+
+# Install curl and bash (useful for debugging) and k6
+RUN apk add --no-cache ca-certificates curl bash \
+    && curl -sSL https://github.com/grafana/k6/releases/download/v0.52.0/k6-v0.52.0-linux-amd64.tar.gz \
+    | tar -xz -C /tmp \
+    && mv /tmp/k6-v0.52.0-linux-amd64/k6 /usr/bin/k6 \
+    && rm -rf /tmp/k6-v0.52.0-linux-amd64
+
+WORKDIR /scripts
+
+# Environment variable for target URL (ALB DNS)
+ENV TARGET_URL=""
+
+# Copy k6 script
+COPY ./k6/load-test.js /scripts/load-test.js
+
+CMD ["k6", "run", "/scripts/load-test.js"]
+
+
+
+
+
+
